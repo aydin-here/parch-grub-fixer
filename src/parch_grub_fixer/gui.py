@@ -27,6 +27,8 @@ class GrubFixerWindow(Adw.ApplicationWindow):
 
         self.systems = []
         self.busy = False
+        self.allow_close = False
+        self.connect("close-request", self.on_close_request)
 
         header = Adw.HeaderBar()
         title = Adw.WindowTitle(title="Parch GRUB Fixer", subtitle="System recovery and maintenance")
@@ -70,14 +72,18 @@ class GrubFixerWindow(Adw.ApplicationWindow):
         page.append(systems_group)
 
         action_group = Adw.PreferencesGroup(title="Operation")
+
         self.action_dropdown = Gtk.DropDown.new_from_strings([
             "Repair GRUB",
             "Upgrade system",
             "Repair GRUB and upgrade",
         ])
+
         action_row = Adw.ActionRow(title="Choose an operation")
+        action_row.add_css_class("compact-action-row")
         action_row.add_suffix(self.action_dropdown)
         action_row.set_activatable_widget(self.action_dropdown)
+
         action_group.add(action_row)
         page.append(action_group)
 
@@ -120,6 +126,45 @@ class GrubFixerWindow(Adw.ApplicationWindow):
         scroller.set_policy(Gtk.PolicyType.NEVER, Gtk.PolicyType.AUTOMATIC)
         scroller.set_child(toolbar)
         self.set_content(scroller)
+
+    def on_close_request(self, _window):
+        if self.allow_close:
+            return False
+
+        if not self.busy:
+            return False
+
+        dialog = Adw.MessageDialog(
+            transient_for=self,
+            heading="Operation in progress",
+            body=(
+                "A system operation is currently running.\n\n"
+                "Closing the application now may interrupt the operation "
+                "or leave the system in an incomplete state, especially "
+                "during a package upgrade.\n\n"
+                "Are you sure you want to close the application?"
+            ),
+        )
+
+        dialog.add_response("keep", "Keep running")
+        dialog.add_response("close", "Close anyway")
+
+        dialog.set_response_appearance(
+            "close",
+            Adw.ResponseAppearance.DESTRUCTIVE,
+        )
+        dialog.set_default_response("keep")
+        dialog.set_close_response("keep")
+
+        def on_response(_dialog, response):
+            if response == "close":
+                self.allow_close = True
+                self.close()
+
+        dialog.connect("response", on_response)
+        dialog.present()
+
+        return True
 
     def append_log(self, message):
         end = self.log_buffer.get_end_iter()
@@ -326,6 +371,24 @@ class GrubFixerApplication(Adw.Application):
         if window is None:
             window = GrubFixerWindow(self)
         window.present()
+
+        css = Gtk.CssProvider()
+        css.load_from_data(b"""
+        .compact-action-row {
+            min-height: 48px;
+        }
+
+        .compact-action-row > box {
+            padding-top: 4px;
+            padding-bottom: 4px;
+        }
+        """)
+
+        Gtk.StyleContext.add_provider_for_display(
+            self.get_active_window().get_display() if self.get_active_window() else Gdk.Display.get_default(),
+            css,
+            Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION,
+        )
 
 
 def main():
