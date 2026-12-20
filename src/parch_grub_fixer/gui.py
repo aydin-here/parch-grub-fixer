@@ -385,7 +385,7 @@ class GrubFixerApplication(Adw.Application):
         """)
 
         Gtk.StyleContext.add_provider_for_display(
-            self.get_active_window().get_display() if self.get_active_window() else Gdk.Display.get_default(),
+            Gdk.Display.get_default(),
             css,
             Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION,
         )
