@@ -14,7 +14,7 @@ authors = [
 ]
 keywords = ["parch", "arch", "grub", "bootloader", "recovery"]
 classifiers = [
-    "Environment :: Console",
+    "Environment :: X11 Applications :: GTK",
     "Operating System :: POSIX :: Linux",
     "Programming Language :: Python :: 3",
     "Topic :: System :: Boot",
