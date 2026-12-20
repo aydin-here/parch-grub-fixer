@@ -17,13 +17,13 @@ bootloader or run a full system upgrade — all from a live USB.
 ## Usage
 
 ```sh
-sudo parch-grub-fixer
+parch-grub-fixer
 ```
 
 Run without installing:
 
 ```sh
-PYTHONPATH=src sudo python3 -m parch_grub_fixer
+PYTHONPATH=src python3 -m parch_grub_fixer
 ```
 
 ## Requirements
