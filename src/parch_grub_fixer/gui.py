@@ -1,5 +1,6 @@
 """GTK4/libadwaita frontend for Parch GRUB Fixer."""
 
+from . import __version__
 import os
 import shutil
 import subprocess
@@ -33,6 +34,15 @@ class GrubFixerWindow(Adw.ApplicationWindow):
         header = Adw.HeaderBar()
         title = Adw.WindowTitle(title="Parch GRUB Fixer", subtitle="System recovery and maintenance")
         header.set_title_widget(title)
+
+        self.about_button = Gtk.Button.new_from_icon_name("info-symbolic")
+        self.about_button.set_tooltip_text("About Parch GRUB Fixer")
+        self.about_button.update_property(
+            [Gtk.AccessibleProperty.LABEL],
+            ["About Parch GRUB Fixer"],
+        )
+        self.about_button.connect("clicked", self.on_about_clicked)
+        header.pack_start(self.about_button)
 
         self.scan_button = Gtk.Button(label="Scan for installations")
         self.scan_button.add_css_class("suggested-action")
@@ -126,6 +136,28 @@ class GrubFixerWindow(Adw.ApplicationWindow):
         scroller.set_policy(Gtk.PolicyType.NEVER, Gtk.PolicyType.AUTOMATIC)
         scroller.set_child(toolbar)
         self.set_content(scroller)
+
+    def on_about_clicked(self, _button):
+        about = Adw.AboutWindow(
+            transient_for=self,
+            application_name="Parch GRUB Fixer",
+            developer_name="Parch Linux",
+            version=__version__,
+
+            website="https://github.com/parchlinux/parch-grub-fixer",
+            issue_url="https://github.com/parchlinux/parch-grub-fixer/issues",
+
+            copyright="© 2026 Parch Linux",
+            license_type=Gtk.License.GPL_3_0,
+
+            release_notes_version=__version__,
+            release_notes=(
+                "<p>Welcome to Parch GRUB Fixer!</p>"
+                "<p>Added GUI application.</p>"
+            ),
+        )
+
+        about.present()
 
     def on_close_request(self, _window):
         if self.allow_close:
